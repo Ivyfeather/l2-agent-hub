@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">HBL2 Matrix Trace 设计闭环</title>
+  <desc id="desc">从 Design Request 到 TL/CHI 双变体验收的流程示意图，包含失败归因、单 owner 修复、Review、Build / Run 的反馈闭环。</desc>
+  <defs>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 54px "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 500 25px "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif; fill: #475569; }
+      .node-text { font: 700 24px "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif; fill: #0f172a; text-anchor: middle; dominant-baseline: middle; }
+      .small-node-text { font: 700 22px "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif; fill: #0f172a; text-anchor: middle; dominant-baseline: middle; }
+      .loop-text { font: 700 25px "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif; fill: #b91c1c; text-anchor: middle; dominant-baseline: middle; }
+      .panel-title { font: 700 30px "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif; fill: #ffffff; text-anchor: middle; dominant-baseline: middle; }
+      .panel-item { font: 600 23px "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif; fill: #0f172a; dominant-baseline: middle; }
+      .footer { font: 700 27px "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif; fill: #0f172a; text-anchor: middle; dominant-baseline: middle; }
+      .arrow { stroke: #334155; stroke-width: 4; fill: none; marker-end: url(#arrow-slate); }
+      .loop-arrow { stroke: #dc2626; stroke-width: 4; fill: none; marker-end: url(#arrow-red); }
+      .loop-dash { stroke: #dc2626; stroke-width: 4; fill: none; stroke-dasharray: 10 10; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="900"/>
+  <text class="title" x="690" y="82">HBL2 Matrix Trace 设计闭环</text>
+  <text class="subtitle" x="690" y="127" text-anchor="middle">从设计语义到 TL/CHI 双变体验收</text>
+
+  <rect x="34" y="238" width="136" height="146" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="4"/>
+  <text class="node-text" x="102" y="295">Design</text>
+  <text class="node-text" x="102" y="329">Request</text>
+
+  <rect x="204" y="238" width="184" height="146" rx="12" fill="#ecfeff" stroke="#0f766e" stroke-width="4"/>
+  <text class="small-node-text" x="296" y="282">确认 Matrix 语义</text>
+  <text class="small-node-text" x="296" y="315">与 Acceptance Trace</text>
+
+  <rect x="432" y="238" width="168" height="146" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="4"/>
+  <text class="small-node-text" x="516" y="292">TL-First</text>
+  <text class="small-node-text" x="516" y="326">Implementation</text>
+
+  <rect x="636" y="238" width="170" height="146" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="4"/>
+  <text class="small-node-text" x="721" y="286">HBL2 TL Version</text>
+  <text class="small-node-text" x="721" y="325">通过</text>
+
+  <rect x="836" y="238" width="150" height="146" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="4"/>
+  <text class="small-node-text" x="911" y="312">CHI Follow-Up</text>
+
+  <rect x="1020" y="238" width="174" height="146" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="4"/>
+  <text class="small-node-text" x="1107" y="286">HBL2 CHI Version</text>
+  <text class="small-node-text" x="1107" y="325">通过</text>
+
+  <rect x="1224" y="238" width="152" height="146" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="4"/>
+  <text class="small-node-text" x="1300" y="278">Minimum Matrix</text>
+  <text class="small-node-text" x="1300" y="312">Regression</text>
+  <text class="small-node-text" x="1300" y="346">PASS</text>
+
+  <path class="arrow" d="M 170 311 L 198 311"/>
+  <path class="arrow" d="M 388 311 L 426 311"/>
+  <path class="arrow" d="M 600 311 L 630 311"/>
+  <path class="arrow" d="M 806 311 L 830 311"/>
+  <path class="arrow" d="M 986 311 L 1014 311"/>
+  <path class="arrow" d="M 1194 311 L 1218 311"/>
+
+  <rect x="112" y="585" width="170" height="86" rx="10" fill="#fff7f7" stroke="#dc2626" stroke-width="4"/>
+  <text class="loop-text" x="197" y="628">失败归因</text>
+
+  <rect x="346" y="585" width="214" height="86" rx="10" fill="#fff7f7" stroke="#dc2626" stroke-width="4"/>
+  <text class="loop-text" x="453" y="628">单 owner 修复</text>
+
+  <rect x="630" y="585" width="160" height="86" rx="10" fill="#fff7f7" stroke="#dc2626" stroke-width="4"/>
+  <text class="loop-text" x="710" y="628">Review</text>
+
+  <rect x="842" y="585" width="180" height="86" rx="10" fill="#fff7f7" stroke="#dc2626" stroke-width="4"/>
+  <text class="loop-text" x="932" y="628">Build / Run</text>
+
+  <path class="loop-arrow" d="M 282 628 L 340 628"/>
+  <path class="loop-arrow" d="M 560 628 L 624 628"/>
+  <path class="loop-arrow" d="M 790 628 L 836 628"/>
+  <path class="loop-dash" d="M 197 585 L 197 510 L 516 510 L 516 392"/>
+  <path class="loop-dash" d="M 932 585 L 932 510 L 911 510 L 911 392"/>
+  <path class="loop-dash" d="M 1022 628 L 1107 628 L 1107 392"/>
+
+  <rect x="1398" y="160" width="174" height="610" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="4"/>
+  <rect x="1398" y="160" width="174" height="74" rx="14" fill="#0f766e"/>
+  <rect x="1398" y="204" width="174" height="30" fill="#0f766e"/>
+  <text class="panel-title" x="1485" y="199">工具与证据</text>
+  <circle cx="1426" cy="288" r="6" fill="#0f766e"/>
+  <text class="panel-item" x="1444" y="288">CONTEXT.md</text>
+  <circle cx="1426" cy="361" r="6" fill="#0f766e"/>
+  <text class="panel-item" x="1444" y="361">trace-design</text>
+  <circle cx="1426" cy="434" r="6" fill="#0f766e"/>
+  <text class="panel-item" x="1444" y="434">tl-test-new-skill</text>
+  <circle cx="1426" cy="507" r="6" fill="#0f766e"/>
+  <text class="panel-item" x="1444" y="507">matrix-failure-analyst</text>
+  <circle cx="1426" cy="580" r="6" fill="#0f766e"/>
+  <text class="panel-item" x="1444" y="580">Waveform Evidence Gate</text>
+  <circle cx="1426" cy="653" r="6" fill="#0f766e"/>
+  <text class="panel-item" x="1444" y="653">GitHub Actions 回归</text>
+
+  <rect x="90" y="780" width="1195" height="70" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+  <text class="footer" x="688" y="815">原则：Acceptance Trace 稳定，修复责任清晰，最终双变体通过。</text>
+</svg>
