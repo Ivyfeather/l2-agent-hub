@@ -37,6 +37,7 @@
 - `--delete`：删除目标中源目录不存在的文件，使两侧保持一致
 
 默认不会删除目标中多余文件；需要严格同步时显式加 `--delete`。
+真实安装时会检查当前 `python3` 环境是否能 import `pylibfst`；如果不能，会提示是否通过 `pip install pylibfst` 安装。
 
 ## Local Development
 

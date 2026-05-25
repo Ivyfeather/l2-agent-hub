@@ -192,6 +192,41 @@ sync_category() {
   copy_dir "$category" "$src" "$dst"
 }
 
+pylibfst_installed() {
+  python3 - <<'PY' >/dev/null 2>&1
+import importlib.util
+raise SystemExit(0 if importlib.util.find_spec("pylibfst") else 1)
+PY
+}
+
+maybe_install_pylibfst() {
+  if [[ "$mode" != "install" || "$dry_run" -eq 1 ]]; then
+    return 0
+  fi
+
+  if pylibfst_installed; then
+    return 0
+  fi
+
+  printf 'pylibfst is not installed in the current python3 environment.\n' >&2
+  printf 'Install it now with `python3 -m pip install pylibfst`? [y/N] ' >&2
+
+  local answer
+  if ! read -r answer; then
+    printf '\nskip: pylibfst was not installed\n' >&2
+    return 0
+  fi
+
+  case "$answer" in
+    y|Y|yes|YES)
+      python3 -m pip install pylibfst
+      ;;
+    *)
+      printf 'skip: pylibfst was not installed\n' >&2
+      ;;
+  esac
+}
+
 main() {
   command -v rsync >/dev/null || {
     echo "error: rsync is required" >&2
@@ -203,6 +238,7 @@ main() {
   local github_dir
   github_dir="$(resolve_github_dir "$target_dir")"
   check_target "$target_dir" "$github_dir"
+  maybe_install_pylibfst
 
   if [[ "$mode" == "install" ]]; then
     mkdir -p "$github_dir"

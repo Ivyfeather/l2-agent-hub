@@ -115,10 +115,10 @@ The bundled analyzer:
 
 ## Portability
 
-This skill is self-contained:
+This skill is portable across checkouts:
 
 - no absolute path references
 - no dependency on external conversion shell scripts; their formatting behavior is rewritten into the bundled analyzer
-- FST reader support is bundled under `vendor/fst`
+- FST hierarchy analysis uses the installed `pylibfst` Python package
 
-If local FST support is unavailable, `addr` degrades gracefully and reports the missing capability instead of failing silently.
+If `pylibfst` is unavailable, `addr` reports the missing capability instead of failing silently.

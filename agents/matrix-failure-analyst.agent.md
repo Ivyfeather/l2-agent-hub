@@ -11,7 +11,7 @@ Your job is to assign failures to the correct owner or request the minimum missi
 ## Required Context
 
 - Read `CONTEXT.md`.
-- Use `.github/skills/wave-debug/SKILL.md` when waveform evidence is required.
+- Use `.github/skills/fst-mcp/SKILL.md` when waveform evidence is required.
 - Use `.github/skills/trace-design/SKILL.md` to reason about trace legality.
 
 ## Verdicts

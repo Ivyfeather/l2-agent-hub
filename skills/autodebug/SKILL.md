@@ -74,5 +74,6 @@ The structured result should include:
 
 - Main triage entry: [scripts/triage_run.py](scripts/triage_run.py)
 - Direct analyzer: [scripts/autodebug_analyze.py](scripts/autodebug_analyze.py)
-- Bundled formatter and FST support are embedded in the skill scripts; no external `convert_tllog.sh` or `convert_mp.sh` path is required.
+- Bundled formatter support is embedded in the skill scripts; no external `convert_tllog.sh` or `convert_mp.sh` path is required.
+- FST hierarchy analysis uses the installed `pylibfst` Python package.
 - Detailed behavior and output contract: [REFERENCE.md](REFERENCE.md)
