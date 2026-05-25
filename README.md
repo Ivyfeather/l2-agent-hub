@@ -12,44 +12,41 @@
 
 ## Quick Start
 
-默认安装所有技能到 `~/.codex/skills`：
+从当前仓库把 agent 能力复制到目标仓库的 `.github` 目录：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Ivyfeather/l2-agent-hub/main/install.sh | bash
+./install.sh ~/Matrix/tl-test-new
 ```
 
-如需查看技能列表、安装指定技能或更改目标目录，可传递对应参数（更多选项见下文 [Install Script](#install-script)）：
+从目标仓库的 `.github` 目录反向同步回当前仓库：
 
 ```bash
-# 例子：只查看列表
-curl -fsSL https://raw.githubusercontent.com/Ivyfeather/l2-agent-hub/main/install.sh | bash -s -- --list
-
-# 例子：只安装特定技能到指定客户端
-curl -fsSL https://raw.githubusercontent.com/Ivyfeather/l2-agent-hub/main/install.sh | bash -s -- --agent agents --skill autodebug
+./install.sh pull ~/Matrix/tl-test-new
 ```
 
 ## Install Script
 
-仓库根目录的 [install.sh](/nfs/home/chenxi/Matrix/l2-agent-hub/install.sh) 提供一个零依赖的安装器，支持远程拉取并安装技能，使用纯 `bash + git` 实现。
+仓库根目录的 [install.sh](/nfs/home/chenxi/Matrix/l2-agent-hub/install.sh) 提供一个本地复制安装器，使用 `bash + rsync` 实现。
 
 支持能力：
 
-- 从 `Ivyfeather/l2-agent-hub` 拉取技能并安装
-- `--list` 列出可安装技能
-- `--skill <name>` 只安装部分技能
-- `--agent codex|agents|all` 安装到常见 agent 目录
-- `--dir <path>` 安装到自定义目录
-- `--source <path>` 从本地 checkout 安装，方便开发调试
+- `install`：复制 `agents/`、`prompts/`、`skills/` 到目标的 `.github/` 下
+- `pull`：从目标 `.github/agents`、`.github/prompts`、`.github/skills` 反向复制回当前仓库
+- `--target <path>`：显式指定目标仓库根目录或 `.github` 目录
+- `--dry-run`：查看将要复制的文件
+- `--delete`：删除目标中源目录不存在的文件，使两侧保持一致
 
-如果目标目录里已存在同名技能，安装脚本会先备份为 `*.bak.<timestamp>`，再写入新版本。
+默认不会删除目标中多余文件；需要严格同步时显式加 `--delete`。
 
 ## Local Development
 
-从当前仓库直接安装，不经过 GitHub：
+常用命令：
 
 ```bash
-./install.sh --source . --list
-./install.sh --source . --skill autodebug
+./install.sh install ~/Matrix/tl-test-new
+./install.sh install ~/Matrix/tl-test-new --delete
+./install.sh pull ~/Matrix/tl-test-new
+./install.sh pull ~/Matrix/tl-test-new/.github --dry-run
 ```
 
 ## Skill List
