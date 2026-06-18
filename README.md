@@ -30,8 +30,8 @@
 
 支持能力：
 
-- `install`：复制 `agents/`、`prompts/`、`skills/` 到目标的 `.github/` 下
-- `pull`：从目标 `.github/agents`、`.github/prompts`、`.github/skills` 反向复制回当前仓库
+- `install`：复制 `agents/`、`prompts/`、`skills/` 到目标的 `.github/` 下，并复制 `CONTEXT.md` 到目标根目录
+- `pull`：从目标 `.github/agents`、`.github/prompts`、`.github/skills` 和目标 `CONTEXT.md` 反向复制回当前仓库
 - `--target <path>`：显式指定目标仓库根目录或 `.github` 目录
 - `--dry-run`：查看将要复制的文件
 - `--delete`：删除目标中源目录不存在的文件，使两侧保持一致

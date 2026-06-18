@@ -17,8 +17,8 @@ Usage:
   ./install.sh <target-repo-or-github-dir> [options]
 
 Modes:
-  install      Copy ./agents, ./prompts, ./skills into <target>/.github
-  pull         Copy <target>/.github/{agents,prompts,skills} back into this repo
+  install      Copy ./agents, ./prompts, ./skills into <target>/.github and CONTEXT.md into <target>
+  pull         Copy <target>/.github/{agents,prompts,skills} and <target>/CONTEXT.md back into this repo
 
 Options:
   --target DIR  Target repo root, or the .github directory itself
@@ -129,6 +129,15 @@ check_target() {
   fi
 }
 
+resolve_target_root() {
+  local target="$1"
+  if [[ "$(basename "$target")" == ".github" ]]; then
+    dirname "$target"
+  else
+    printf '%s\n' "$target"
+  fi
+}
+
 rsync_args() {
   local args=(
     -a
@@ -175,6 +184,31 @@ copy_dir() {
   printf '%s: %s -> %s\n' "$category" "$src" "$dst"
 }
 
+copy_file() {
+  local label="$1"
+  local src="$2"
+  local dst="$3"
+  local args=()
+
+  if [[ ! -f "$src" ]]; then
+    if [[ "$mode" == "pull" ]]; then
+      printf 'skip: %s does not exist\n' "$src"
+      return 0
+    fi
+
+    echo "error: source file does not exist: $src" >&2
+    exit 1
+  fi
+
+  mkdir -p "$(dirname "$dst")"
+  while IFS= read -r arg; do
+    args+=("$arg")
+  done < <(rsync_args)
+
+  rsync "${args[@]}" "$src" "$dst"
+  printf '%s: %s -> %s\n' "$label" "$src" "$dst"
+}
+
 sync_category() {
   local category="$1"
   local github_dir="$2"
@@ -190,6 +224,22 @@ sync_category() {
   fi
 
   copy_dir "$category" "$src" "$dst"
+}
+
+sync_context() {
+  local target_root="$1"
+  local src
+  local dst
+
+  if [[ "$mode" == "install" ]]; then
+    src="$repo_root/CONTEXT.md"
+    dst="$target_root/CONTEXT.md"
+  else
+    src="$target_root/CONTEXT.md"
+    dst="$repo_root/CONTEXT.md"
+  fi
+
+  copy_file CONTEXT.md "$src" "$dst"
 }
 
 pylibfst_installed() {
@@ -236,7 +286,9 @@ main() {
   parse_args "$@"
 
   local github_dir
+  local target_root
   github_dir="$(resolve_github_dir "$target_dir")"
+  target_root="$(resolve_target_root "$target_dir")"
   check_target "$target_dir" "$github_dir"
   maybe_install_pylibfst
 
@@ -247,6 +299,7 @@ main() {
   sync_category agents "$github_dir"
   sync_category prompts "$github_dir"
   sync_category skills "$github_dir"
+  sync_context "$target_root"
 
   if [[ "$dry_run" -eq 1 ]]; then
     printf '\ncompleted dry run: %s\n' "$mode"
