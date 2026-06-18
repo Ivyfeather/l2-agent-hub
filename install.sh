@@ -5,6 +5,8 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mode="install"
 dry_run=0
 delete_extra=0
+codex_mode=0
+list_only=0
 target_dir=""
 
 usage() {
@@ -12,6 +14,7 @@ usage() {
 Install or pull l2-agent-hub assets.
 
 Usage:
+  ./install.sh --list
   ./install.sh install <target-repo-or-github-dir> [options]
   ./install.sh pull <target-repo-or-github-dir> [options]
   ./install.sh <target-repo-or-github-dir> [options]
@@ -22,12 +25,14 @@ Modes:
 
 Options:
   --target DIR  Target repo root, or the .github directory itself
+  --codex       Also install Codex-facing AGENTS.md and a root skills/ mirror
+  --list        List bundled skills and role agents
   --delete      Delete files at the destination that do not exist at the source
   --dry-run     Print rsync actions without copying
   -h, --help    Show this help text
 
 Examples:
-  ./install.sh ~/Matrix/tl-test-new
+  ./install.sh install ~/Matrix/tl-test-new --codex
   ./install.sh install ~/Matrix/tl-test-new --delete
   ./install.sh pull ~/Matrix/tl-test-new
   ./install.sh pull ~/Matrix/tl-test-new/.github --dry-run
@@ -67,6 +72,14 @@ parse_args() {
         set_target "$2"
         shift 2
         ;;
+      --codex)
+        codex_mode=1
+        shift
+        ;;
+      --list)
+        list_only=1
+        shift
+        ;;
       --delete)
         delete_extra=1
         shift
@@ -90,6 +103,10 @@ parse_args() {
         ;;
     esac
   done
+
+  if [[ "$list_only" -eq 1 ]]; then
+    return 0
+  fi
 
   if [[ -z "$target_dir" ]]; then
     echo "error: target directory is required" >&2
@@ -138,7 +155,54 @@ resolve_target_root() {
   fi
 }
 
+frontmatter_value() {
+  local key="$1"
+  local file="$2"
+  local value
+
+  value="$(awk -v key="$key" '
+    NR == 1 && $0 == "---" { in_frontmatter = 1; next }
+    in_frontmatter && $0 == "---" { exit }
+    in_frontmatter && index($0, key ":") == 1 {
+      value = substr($0, length(key) + 2)
+      sub(/^[[:space:]]+/, "", value)
+      print value
+      exit
+    }
+  ' "$file")"
+
+  value="${value#\"}"
+  value="${value%\"}"
+  value="${value#\'}"
+  value="${value%\'}"
+  printf '%s\n' "$value"
+}
+
+list_assets() {
+  local item
+  local name
+  local description
+
+  printf 'Skills:\n'
+  for item in "$repo_root"/skills/*/SKILL.md; do
+    [[ -f "$item" ]] || continue
+    name="$(frontmatter_value name "$item")"
+    description="$(frontmatter_value description "$item")"
+    [[ -n "$name" ]] || name="$(basename "$(dirname "$item")")"
+    printf '  %-24s %s\n' "$name" "$description"
+  done
+
+  printf '\nRole agents:\n'
+  for item in "$repo_root"/agents/*.agent.md; do
+    [[ -f "$item" ]] || continue
+    name="$(basename "$item" .agent.md)"
+    description="$(frontmatter_value description "$item")"
+    printf '  %-24s %s\n' "$name" "$description"
+  done
+}
+
 rsync_args() {
+  local allow_delete="${1:-1}"
   local args=(
     -a
     --copy-links
@@ -148,7 +212,7 @@ rsync_args() {
     --exclude "__pycache__/"
   )
 
-  if [[ "$delete_extra" -eq 1 ]]; then
+  if [[ "$delete_extra" -eq 1 && "$allow_delete" -eq 1 ]]; then
     args+=(--delete)
   fi
 
@@ -163,6 +227,7 @@ copy_dir() {
   local category="$1"
   local src="$2"
   local dst="$3"
+  local allow_delete="${4:-1}"
   local args=()
 
   if [[ ! -d "$src" ]]; then
@@ -178,7 +243,7 @@ copy_dir() {
   mkdir -p "$dst"
   while IFS= read -r arg; do
     args+=("$arg")
-  done < <(rsync_args)
+  done < <(rsync_args "$allow_delete")
 
   rsync "${args[@]}" "$src/" "$dst/"
   printf '%s: %s -> %s\n' "$category" "$src" "$dst"
@@ -242,6 +307,29 @@ sync_context() {
   copy_file CONTEXT.md "$src" "$dst"
 }
 
+sync_codex_assets() {
+  local target_root="$1"
+  local agents_dst="$target_root/AGENTS.md"
+
+  if [[ "$codex_mode" -ne 1 ]]; then
+    return 0
+  fi
+
+  if [[ "$mode" != "install" ]]; then
+    printf 'skip: Codex root assets are install-only; pull still uses .github assets as the source of truth\n'
+    return 0
+  fi
+
+  if [[ -e "$agents_dst" ]]; then
+    copy_file AGENTS.template.md "$repo_root/AGENTS.template.md" "$target_root/AGENTS.l2-agent-hub.md"
+    printf 'skip: %s already exists; merge AGENTS.l2-agent-hub.md manually if needed\n' "$agents_dst"
+  else
+    copy_file AGENTS.md "$repo_root/AGENTS.template.md" "$agents_dst"
+  fi
+
+  copy_dir "codex skills" "$repo_root/skills" "$target_root/skills" 0
+}
+
 pylibfst_installed() {
   python3 - <<'PY' >/dev/null 2>&1
 import importlib.util
@@ -278,12 +366,17 @@ maybe_install_pylibfst() {
 }
 
 main() {
+  parse_args "$@"
+
+  if [[ "$list_only" -eq 1 ]]; then
+    list_assets
+    exit 0
+  fi
+
   command -v rsync >/dev/null || {
     echo "error: rsync is required" >&2
     exit 1
   }
-
-  parse_args "$@"
 
   local github_dir
   local target_root
@@ -300,6 +393,7 @@ main() {
   sync_category prompts "$github_dir"
   sync_category skills "$github_dir"
   sync_context "$target_root"
+  sync_codex_assets "$target_root"
 
   if [[ "$dry_run" -eq 1 ]]; then
     printf '\ncompleted dry run: %s\n' "$mode"
